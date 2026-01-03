@@ -1,0 +1,59 @@
+CREATE DATABASE ecommerce_db;
+USE ecommerce_db;
+CREATE TABLE customers (
+    customer_id INT PRIMARY KEY,
+    name VARCHAR(50),
+    email VARCHAR(50),
+    region VARCHAR(50),
+    signup_date DATE
+);
+CREATE TABLE products (
+    product_id INT PRIMARY KEY,
+    product_name VARCHAR(100),
+    category VARCHAR(50),
+    price DECIMAL(10,2)
+);
+CREATE TABLE sales (
+    sale_id INT PRIMARY KEY,
+    customer_id INT,
+    product_id INT,
+    quantity INT,
+    sale_date DATE,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+-- Customers
+INSERT INTO customers VALUES 
+(1, 'Alice', 'alice@email.com', 'North', '2023-01-10'),
+(2, 'Bob', 'bob@email.com', 'South', '2023-02-15');
+
+-- Products
+INSERT INTO products VALUES
+(1, 'Laptop', 'Electronics', 800),
+(2, 'Smartphone', 'Electronics', 500);
+
+-- Sales
+INSERT INTO sales VALUES
+(1, 1, 1, 2, '2023-03-01'),
+(2, 2, 2, 1, '2023-03-05');
+
+SELECT AVG(p.price * s.quantity) AS avg_order_value
+FROM sales s
+JOIN products p ON s.product_id = p.product_id;
+SELECT COUNT(*) AS repeat_customers
+FROM (
+    SELECT customer_id
+    FROM sales
+    GROUP BY customer_id
+    HAVING COUNT(sale_id) > 1
+) AS temp;
+SELECT p.product_name, SUM(s.quantity) AS total_sold
+FROM sales s
+JOIN products p ON s.product_id = p.product_id
+GROUP BY p.product_name
+ORDER BY total_sold DESC;
+SELECT * FROM customers;
+SELECT * FROM products;
+SELECT * FROM sales;
+
+
